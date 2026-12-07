@@ -1,7 +1,26 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -Eeuo pipefail
 
-export LD_PRELOAD=${TORALIZE_PATH}toralize.so
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+library="${TORALIZE_LIBRARY:-${TORALIZE_PATH:-$SCRIPT_DIR/toralize.so}}"
 
-${@}
+# Keep the historical TORALIZE_PATH directory override usable, while making
+# the default and the new TORALIZE_LIBRARY file override unambiguous.
+if [[ -d "$library" ]]; then
+    library="$library/toralize.so"
+fi
 
-unset LD_PRELOAD
+if [[ ! -f "$library" || ! -r "$library" ]]; then
+    printf 'toralize: readable shared library not found: %s\n' "$library" >&2
+    exit 78
+fi
+
+if (($# == 0)); then
+    printf 'Usage: %s <command> [argument ...]\n' "$(basename "$0")" >&2
+    exit 64
+fi
+
+# exec preserves every quoted argument and the wrapped command's exit status.
+# The assignment applies only to the replacement process; the caller's
+# environment is not modified.
+LD_PRELOAD="$library" exec "$@"
