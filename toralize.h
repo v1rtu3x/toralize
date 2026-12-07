@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
 #include <unistd.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
@@ -17,8 +18,12 @@ inet_addr()
 */
 
 
+#ifndef PROXY
 #define PROXY       "127.0.0.1"
+#endif
+#ifndef PROXYPORT
 #define PROXYPORT    9050
+#endif
 #define USERNAME    "toraliz"
 #define reqsize sizeof(struct proxy_request)
 #define ressize sizeof(struct proxy_response)
